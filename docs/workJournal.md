@@ -93,7 +93,7 @@ Belief corrected: the 2026-09-05 entry in this file says `md-to-pdf` "drives a s
 
 Measured after `pnpm remove puppeteer-core`: `basic-ftp` and `extract-zip` appear 0 times in the lockfile and one `zod` remains (4.6.7); lint, the build and 30 tests pass with a real Chrome; a `node build` render of a one-line document returns the same 8,982-byte PDF as before. Renovate's open major for `puppeteer-core` (#18) has nothing left to update.
 
-## 2026-12-22 — A render script, because the CLI recipe failed silently three ways (render-script PR)
+## 2026-12-22 — A render script, because the CLI recipe failed silently three ways (#46)
 
 Sessions in the home base render PDFs with the `md-to-pdf` CLI and a config converted from `pdf-config.ts`. Of the 23 journal entries there that name this tool, 18 report a hung, silent or failed render, at 5 to 25 minutes each. All three modes reproduce, and each is a line of `md-to-pdf`'s `cli.js`. It awaits stdin before anything else (line 77): with stdin closed a render took 2 s, with stdin held open for 20 s it took 21 s. With text on stdin it renders stdin to stdout and never writes the file: exit 0, no PDF. And an unreadable `--config-file` is a warning at most (the `.ts` config gives none), so the PDF comes out A4 in Inter. A fourth failure, "Could not load style" after a session resumes, was the converted config holding a stale proxy port.
 
