@@ -12,9 +12,9 @@ has the history.
   itself), `pnpm check` is svelte-check. CI runs install → `pnpm build` →
   `pnpm test`. There is **no prettier or eslint here** and no `pnpm verify` —
   don't reach for the fleet's gate, this repo doesn't have it.
-- **Rendering needs a real Chromium.** `puppeteer-core` downloads nothing;
-  `renderer.ts` reads `PUPPETEER_EXECUTABLE_PATH` and falls back to
-  `/usr/bin/chromium`. Without one the renderer test skips rather than fails.
+- **Rendering needs a real Chromium.** `md-to-pdf` brings its own `puppeteer`,
+  and `pnpm-workspace.yaml` stops it downloading a browser; `renderer.ts` reads
+  `PUPPETEER_EXECUTABLE_PATH` and falls back to `/usr/bin/chromium`. Without one the renderer test skips rather than fails.
 - **The page-break policy is deliberate and tested.** Breaks key off `h1`, not
   `h2` — `tests/unit/pdf-config.test.ts` locks it. See the 2026-07-21 note in
   the journal for what breaking that costs.
