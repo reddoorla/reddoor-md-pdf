@@ -20,6 +20,18 @@ export type RenderOptions = { timeoutMs?: number };
 const DEFAULT_TIMEOUT_MS = 30_000;
 const DEFAULT_CHROMIUM = "/usr/bin/chromium";
 
+// md-to-pdf merges a document's front matter over its whole config, so a
+// pasted `dest`, `stylesheet`, `script` or `pdf_options.path` would write and
+// read files on this server. The endpoint takes input from anyone with the
+// URL, so every front-matter engine gray-matter ships parses to nothing: the
+// block is still stripped from the page, and none of it reaches the config.
+// Passing this option replaces md-to-pdf's own guard on the JS engine, so the
+// `javascript` entry here is what keeps front matter from being evaluated.
+const ignoreFrontMatter = () => ({});
+const GRAY_MATTER_OPTIONS = {
+  engines: { yaml: ignoreFrontMatter, json: ignoreFrontMatter, javascript: ignoreFrontMatter },
+};
+
 export async function renderMarkdownToPdf(
   markdown: string,
   opts: RenderOptions = {},
@@ -31,6 +43,7 @@ export async function renderMarkdownToPdf(
     try {
       const result = await mdToPdf({ content: markdown }, {
         ...pdfConfig,
+        gray_matter_options: GRAY_MATTER_OPTIONS,
         launch_options: {
           executablePath,
           headless: true,

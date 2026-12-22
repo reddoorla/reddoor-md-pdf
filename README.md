@@ -27,7 +27,7 @@ Local container check:
 
 ## Trust model
 
-This app is intentionally single-tenant: anyone with the URL can render markdown to a Reddoor-branded PDF, and the user who pastes is the consumer of the resulting PDF. There is no authentication, and the server does not sanitize the markdown — raw HTML in the input (including `<script>` tags) is rendered by the headless Chromium. The headless context has no cookies, no auth, and no access to secrets, so the worst-case impact of a malicious paste is limited to the user's own PDF. If you ever extend this app to multi-tenant or unauthenticated public use beyond Reddoor staff, sanitize the markdown first (e.g. with `sanitize-html`) and consider blocking outbound network from Chromium.
+This app is intentionally single-tenant: anyone with the URL can render markdown to a Reddoor-branded PDF, and the user who pastes is the consumer of the resulting PDF. There is no authentication, and the server does not sanitize the markdown — raw HTML in the input (including `<script>` tags) is rendered by the headless Chromium. The headless context has no cookies, no auth, and no access to secrets, so the worst-case impact of a malicious paste is limited to the user's own PDF. Front matter is the exception the server closes: `md-to-pdf` would let a document's front matter set any option, including files to read and write on the server, so the renderer ignores it (`src/lib/server/renderer.ts`). A title or footer set in front matter therefore has no effect here; the `md-to-pdf` CLI still honours it. If you ever extend this app to multi-tenant or unauthenticated public use beyond Reddoor staff, sanitize the markdown first (e.g. with `sanitize-html`) and consider blocking outbound network from Chromium.
 
 ## Limits
 
