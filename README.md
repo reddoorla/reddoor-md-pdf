@@ -16,6 +16,12 @@ Visit http://localhost:5173.
     pnpm test          # vitest unit
     pnpm test:e2e      # playwright happy path
 
+## Render a file without the app
+
+    node scripts/render.mjs path/to/file.md    # writes path/to/file.pdf
+
+Same config as the app. It reads Chrome from `CHROME_PATH` (or `PUPPETEER_EXECUTABLE_PATH`) and passes `HTTPS_PROXY` to it, so the brand fonts load in a cloud session. Unlike the app, it honours front matter (`document_title`, `pdf_options`).
+
 ## Deploy
 
 Hosted on Render.com (free tier). Connect this repo as a Blueprint in the Render dashboard once; subsequent pushes to `main` auto-deploy.

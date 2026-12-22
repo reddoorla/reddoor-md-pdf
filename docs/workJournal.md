@@ -92,3 +92,15 @@ Two smaller things the round measured, recorded here and not changed. Front matt
 Belief corrected: the 2026-09-05 entry in this file says `md-to-pdf` "drives a system Chromium through `puppeteer-core`", and `CLAUDE.md` implied the same ("`puppeteer-core` downloads nothing"). Rendering never did. Only the first `/healthz` imported it, to smoke-launch Chromium, for one commit on 2026-04-29 (`b4fc165`, removed in `ae12c72`); that is why the dependency existed.
 
 Measured after `pnpm remove puppeteer-core`: `basic-ftp` and `extract-zip` appear 0 times in the lockfile and one `zod` remains (4.6.7); lint, the build and 30 tests pass with a real Chrome; a `node build` render of a one-line document returns the same 8,982-byte PDF as before. Renovate's open major for `puppeteer-core` (#18) has nothing left to update.
+
+## 2026-12-22 — A render script, because the CLI recipe failed silently three ways (render-script PR)
+
+Sessions in the home base render PDFs with the `md-to-pdf` CLI and a config converted from `pdf-config.ts`. Of the 23 journal entries there that name this tool, 18 report a hung, silent or failed render, at 5 to 25 minutes each. All three modes reproduce, and each is a line of `md-to-pdf`'s `cli.js`. It awaits stdin before anything else (line 77): with stdin closed a render took 2 s, with stdin held open for 20 s it took 21 s. With text on stdin it renders stdin to stdout and never writes the file: exit 0, no PDF. And an unreadable `--config-file` is a warning at most (the `.ts` config gives none), so the PDF comes out A4 in Inter. A fourth failure, "Could not load style" after a session resumes, was the converted config holding a stale proxy port.
+
+`scripts/render.mjs` calls the library's API. Nothing reads stdin, the config is imported and so cannot be skipped, the proxy is read from `HTTPS_PROXY` on each run, and `basedir` is the document's own folder so its images resolve wherever the command is run from. Front matter is honoured here, unlike in the app (#44): the documents are the author's own, and the home base's proposals set `document_title` and a footer that way.
+
+Measured. The test spawns the script with text on an open stdin; it exits 0 before stdin closes and writes a PDF whose MediaBox is 612 × 792. Mutation: without `...config` the same test fails on the page size. A real document, the home base's `moving-from-blux.md` with its `images/` folder and front matter, rendered through a cloud proxy to the same title, 3 pages, letter size, five fonts (Pragmatica and Besley among them) and 2 images as the PDF committed beside it.
+
+Not covered by a test: the image path and the proxy flag, which were checked by that one real render only.
+
+Belief corrected: the hang was called random for two months. A home-base entry on 2026-11-17 had already found that `</dev/null` cured it, and seven later entries hit it again because the finding never reached the rule that sessions read.
