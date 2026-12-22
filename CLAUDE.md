@@ -17,7 +17,7 @@ has the history.
   `PUPPETEER_EXECUTABLE_PATH` and falls back to `/usr/bin/chromium`. Without one the renderer test skips rather than fails.
 - **To render a file, run `node scripts/render.mjs <file.md>`**, not the
   `md-to-pdf` CLI: the CLI waits on stdin, renders stdin instead of the file,
-  and falls back to A4 when it cannot read the config. The script takes Chrome
+  and falls back to A4 when it cannot use the config. The script takes Chrome
   from `CHROME_PATH` and the proxy from `HTTPS_PROXY`, and honours front matter.
 - **The page-break policy is deliberate and tested.** Breaks key off `h1`, not
   `h2` — `tests/unit/pdf-config.test.ts` locks it. See the 2026-07-21 note in

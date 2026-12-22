@@ -4,8 +4,10 @@
 //
 // This calls md-to-pdf's API, not its CLI. The CLI waits on stdin before it
 // does anything, renders stdin instead of the file when stdin carries text,
-// and only warns when it cannot read --config-file (the PDF then comes out A4
-// in Inter). Here the config is imported, and the proxy is read on every run.
+// and ignores a --config-file it cannot use with a warning at most: the .ts
+// config loads without one and is never applied, so the PDF comes out A4.
+// Here the config is imported (Node 22.18 or later), and the proxy is read on
+// every run.
 import path from "node:path";
 import { mdToPdf } from "md-to-pdf";
 import config from "../src/lib/server/pdf-config.ts";
@@ -24,11 +26,11 @@ const args = ["--no-sandbox", ...(proxy ? [`--proxy-server=${proxy}`] : [])];
 for (const file of files) {
   const source = path.resolve(file);
   const dest = source.replace(/\.(md|markdown)$/i, "") + ".pdf";
-  // basedir is the document's folder, so its relative images load from there.
+  // Without a dest the API writes no file. Front matter may name another one,
+  // so the line printed is the path md-to-pdf reports.
   const pdf = await mdToPdf(
     { path: source },
-    { ...config, basedir: path.dirname(source), dest, launch_options: { executablePath, args } },
+    { ...config, dest, launch_options: { executablePath, args } },
   );
-  if (!pdf?.content?.length) throw new Error(`no PDF was produced for ${file}`);
-  console.log(`${dest} (${pdf.content.length} bytes)`);
+  console.log(`${pdf.filename} (${pdf.content.length} bytes)`);
 }
