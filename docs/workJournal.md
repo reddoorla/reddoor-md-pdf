@@ -85,7 +85,7 @@ Review round 1 (one reviewer, three lenses) found one real gap and no way throug
 
 Two smaller things the round measured, recorded here and not changed. Front matter in a language gray-matter has no engine for (`---toml`, `---JSON`) is a 502, as on `main`; it is refused, not ignored. And a document whose front matter is broken YAML was a 502 on `main` and is now a 200 with the block dropped, so a document that opens with a `---` rule and has a second one later loses the text between them without an error where it used to get one.
 
-## 2026-12-22 — The unused `puppeteer-core` is gone, and six alerts with it (puppeteer-core PR)
+## 2026-12-22 — The unused `puppeteer-core` is gone, and six alerts with it (#45)
 
 `package.json` listed `puppeteer-core` as a direct dependency, and nothing imports it: `renderer.ts` calls `md-to-pdf`, which brings its own full `puppeteer` (26.3.0 today). The direct entry held a second copy at 24.43.1, and every open Dependabot alert on this repo sat under that copy: `basic-ftp` (three, through `proxy-agent`), `extract-zip` (two, through `@puppeteer/browsers`) and `zod` 3 (one, through `chromium-bidi`). The oldest had been open since 2026-08-13. Dependabot's own update for `basic-ftp` failed three times between 12-15 and 12-21, and Renovate's lock file maintenance could not lift it, because the fix is outside the range the 24.x tree asks for.
 
