@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Render markdown files to Reddoor-branded PDFs, each beside its source:
+// Render markdown files to Reddoor-branded PDFs, each beside its source
+// unless its front matter names a dest:
 //   node scripts/render.mjs <file.md> [more.md …]
 //
 // This calls md-to-pdf's API, not its CLI. The CLI waits on stdin before it

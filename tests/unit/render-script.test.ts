@@ -12,7 +12,10 @@ const chrome = process.env.PUPPETEER_EXECUTABLE_PATH ?? process.env.CHROME_PATH;
 (chrome ? describe : describe.skip)("scripts/render.mjs", () => {
   it("writes a letter PDF beside the file while stdin stays open", async () => {
     const dir = mkdtempSync(join(tmpdir(), "md-pdf-render-"));
-    writeFileSync(join(dir, "doc.md"), "# From the file\n");
+    writeFileSync(
+      join(dir, "doc.md"),
+      "---\ndocument_title: from-the-file\n---\n# From the file\n",
+    );
     const child = spawn("node", ["scripts/render.mjs", join(dir, "doc.md")], {
       env: { ...process.env, CHROME_PATH: chrome },
       stdio: ["pipe", "pipe", "inherit"],
@@ -25,8 +28,8 @@ const chrome = process.env.PUPPETEER_EXECUTABLE_PATH ?? process.env.CHROME_PATH;
       const pdf = readFileSync(join(dir, "doc.pdf")).toString("latin1");
       expect(pdf.slice(0, 5)).toBe("%PDF-");
       expect(pdf.match(/\/MediaBox\s*\[([^\]]*)\]/)?.[1].trim()).toBe("0 0 612 792");
-      // The title names the page Chrome loaded: the file, not stdin's text.
-      expect(pdf.match(/\/Title\s*\(([^)]*)\)/)?.[1]).toContain("doc.md");
+      // Only the file's own front matter can give the PDF this title.
+      expect(pdf.match(/\/Title\s*\(([^)]*)\)/)?.[1]).toBe("from-the-file");
     } finally {
       child.kill();
     }
