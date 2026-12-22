@@ -25,6 +25,8 @@ const DEFAULT_CHROMIUM = "/usr/bin/chromium";
 // read files on this server. The endpoint takes input from anyone with the
 // URL, so every front-matter engine gray-matter ships parses to nothing: the
 // block is still stripped from the page, and none of it reaches the config.
+// Passing this option replaces md-to-pdf's own guard on the JS engine, so the
+// `javascript` entry here is what keeps front matter from being evaluated.
 const ignoreFrontMatter = () => ({});
 const GRAY_MATTER_OPTIONS = {
   engines: { yaml: ignoreFrontMatter, json: ignoreFrontMatter, javascript: ignoreFrontMatter },

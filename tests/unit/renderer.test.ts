@@ -62,4 +62,17 @@ skipIfNoChromium("renderMarkdownToPdf", () => {
     await renderMarkdownToPdf(`---json\n{"dest": ${JSON.stringify(dest)}}\n---\n# Hello\n`);
     expect(existsSync(dest)).toBe(false);
   }, 30_000);
+
+  // Passing gray_matter_options replaces md-to-pdf's own guard on the JS
+  // engine, so the `javascript` entry is all that keeps a paste from eval.
+  it("does not run JavaScript front matter", async () => {
+    process.env.PUPPETEER_EXECUTABLE_PATH = chromiumPath!;
+    const dir = mkdtempSync(join(tmpdir(), "md-pdf-"));
+    for (const lang of ["js", "javascript"]) {
+      const ran = join(dir, `ran-${lang}`);
+      const body = `{x: require("fs").writeFileSync(${JSON.stringify(ran)}, "x")}`;
+      await renderMarkdownToPdf(`---${lang}\n${body}\n---\n# Hello\n`);
+      expect(existsSync(ran)).toBe(false);
+    }
+  }, 30_000);
 });
