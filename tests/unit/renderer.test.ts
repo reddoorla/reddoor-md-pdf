@@ -1,4 +1,6 @@
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { RendererTimeoutError, renderMarkdownToPdf } from "../../src/lib/server/renderer";
 
@@ -25,4 +27,39 @@ skipIfNoChromium("renderMarkdownToPdf", () => {
       RendererTimeoutError,
     );
   }, 10_000);
+
+  // md-to-pdf merges a document's front matter over its config, so on this
+  // unauthenticated endpoint a paste could name files to read and write.
+  it("does not read a local file named by front matter", async () => {
+    process.env.PUPPETEER_EXECUTABLE_PATH = chromiumPath!;
+    const dir = mkdtempSync(join(tmpdir(), "md-pdf-"));
+    const secret = join(dir, "secret.txt");
+    writeFileSync(secret, "front-matter-canary");
+    const buf = await renderMarkdownToPdf(
+      `---\nas_html: true\nstylesheet: ${secret}\n---\n# Hello\n`,
+    );
+    expect(buf.slice(0, 5).toString("utf-8")).toBe("%PDF-");
+    expect(buf.toString("latin1")).not.toContain("front-matter-canary");
+  }, 30_000);
+
+  it("does not write to a path named by front matter", async () => {
+    process.env.PUPPETEER_EXECUTABLE_PATH = chromiumPath!;
+    const dir = mkdtempSync(join(tmpdir(), "md-pdf-"));
+    const dest = join(dir, "written.pdf");
+    const viaPdfOptions = join(dir, "written-by-pdf-options.pdf");
+    const buf = await renderMarkdownToPdf(
+      `---\ndest: ${dest}\npdf_options:\n  path: ${viaPdfOptions}\n---\n# Hello\n`,
+    );
+    expect(buf.slice(0, 5).toString("utf-8")).toBe("%PDF-");
+    expect(existsSync(dest)).toBe(false);
+    expect(existsSync(viaPdfOptions)).toBe(false);
+  }, 30_000);
+
+  it("ignores JSON front matter too", async () => {
+    process.env.PUPPETEER_EXECUTABLE_PATH = chromiumPath!;
+    const dir = mkdtempSync(join(tmpdir(), "md-pdf-"));
+    const dest = join(dir, "written.pdf");
+    await renderMarkdownToPdf(`---json\n{"dest": ${JSON.stringify(dest)}}\n---\n# Hello\n`);
+    expect(existsSync(dest)).toBe(false);
+  }, 30_000);
 });
